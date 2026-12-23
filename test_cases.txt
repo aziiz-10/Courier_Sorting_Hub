@@ -1,0 +1,232 @@
+Courier Sorting Hub - Test Cases
+CS212 Data Structures, Project 39
+
+How to use
+----------
+Compile:  g++ -Wall -Wextra main.cpp -o courier
+Restart the program before each test case.
+Numbers in "Input" are menu options, followed by the values you type.
+"Sample data" means option 16:
+  Bins:    1 Cairo (3), 2 Giza (2), 3 Alexandria (3)
+  Parcels: P105, P101, P108, P103, P107, P102 (in this order)
+Setup A: add bin 1, Cairo, capacity 1  (1, 1, Cairo, 1)
+Setup B: register A1, Ali, bin 1, weight 2  (4, A1, Ali, 1, 2)
+
+
+1. Normal operation
+-------------------
+N1  Add, register and search
+    Input:    1,1,Cairo,5 / 4,a1,Ali,1,2 / 10,A1
+    Expected: parcel is added and found as Waiting
+    Actual:   A1, Ali, bin 1, 2.0, Waiting
+    Result:   Pass
+
+N2  Update weight
+    Input:    after N1: 11,A1,2,4 / 10,A1
+    Expected: weight becomes 4
+    Actual:   "Updated." then weight 4.0
+    Result:   Pass
+
+N3  Process a waiting parcel
+    Input:    after N2: 5 / 10,A1 / 15
+    Expected: parcel is sorted and the bin count goes up
+    Actual:   status Sorted, Cairo used 1, scans 1
+    Result:   Pass
+
+N4  Change destination bin
+    Input:    16 / 11,P101,1,1 / 6 / 15
+    Expected: P101 goes to Cairo instead of Giza
+    Actual:   Cairo 3 FULL, Giza 2 FULL, Alexandria 1
+    Result:   Pass
+
+
+2. Empty structure
+------------------
+E1  Dequeue from empty queue
+    Input:    5
+    Expected: safe message
+    Actual:   "Queue is empty."
+    Result:   Pass
+
+E2  Pop from empty stack
+    Input:    7 / 8
+    Expected: safe message
+    Actual:   "No scans to undo." and "(no scans)"
+    Result:   Pass
+
+E3  Display empty structures
+    Input:    9 / 3 / 13 / 14 / 15
+    Expected: empty messages, counts are 0
+    Actual:   "(queue is empty)", "(no bins)", "No parcels.",
+              all counts 0
+    Result:   Pass
+
+E4  Search, update and delete with no parcels
+    Input:    10,X1 / 11,X1 / 12,X1
+    Expected: not found
+    Actual:   "Parcel not found." each time
+    Result:   Pass
+
+E5  Register or remove with no bins
+    Input:    4 / 2,1
+    Expected: refused
+    Actual:   "Add a bin first." and "Bin not found."
+    Result:   Pass
+
+
+3. Boundary and single item
+---------------------------
+B1  Root-only BST and one-item queue
+    Input:    Setup A, Setup B / 13,1 / 13,2 / 14 / 9
+    Expected: A1 shown in every view, A1 at the front
+    Actual:   as expected
+    Result:   Pass
+
+B2  Delete the only parcel, then remove the only bin
+    Input:    after B1: 12,A1 / 9 / 13 / 2,1
+    Expected: all become empty
+    Actual:   "Deleted A1.", queue empty, "No parcels.",
+              "Bin removed."
+    Result:   Pass
+
+B3  Delete first and last node of the linked list
+    Input:    add bins 1 (A), 2 (B), 3 (C) with capacity 5
+              / 2,1 / 3 / 2,3 / 3
+    Expected: first B and C remain, then only B
+    Actual:   as expected
+    Result:   Pass
+
+B4  Full bin
+    Input:    Setup A, Setup B / 4,A2,Ali,1,2 / 6 / 15 / 9
+    Expected: A1 sorted, A2 stays in the queue
+    Actual:   "Bin 1 is FULL. A2 sent to back of queue.",
+              "1 sorted, 1 held back."
+    Result:   Pass
+
+B5  Stack at maximum capacity (10)
+    Input:    add bin 1 with capacity 100 / register K01 to K11 / 6 / 8
+    Expected: oldest scan (K01) is forgotten
+    Actual:   "Scan history full" message once, 10 of 10 stored,
+              top K11, bottom K02
+    Result:   Pass
+
+
+4. Invalid data
+---------------
+I1  Wrong menu choice
+    Input:    abc / 99 / empty line
+    Expected: ask again
+    Actual:   "Enter a whole number from 0 to 16." each time
+    Result:   Pass
+
+I2  Wrong bin values
+    Input:    1, then ID abc, 0, 1 / city "New York", Cairo
+              / capacity 101, 3
+    Expected: ask again until valid
+    Actual:   asked again, then "Bin 1 added."
+    Result:   Pass
+
+I3  Wrong parcel values
+    Input:    4, code "a b", A1 / Ali / bin 5
+    Expected: space rejected, missing bin rejected
+    Actual:   "Enter one word with no spaces.",
+              "Bin does not exist."
+    Result:   Pass
+
+I4  Wrong bin ID and weight
+    Input:    4,A2,Ali / bin abc, 0, 1 (bin 1 exists)
+              / weight -3, abc, 0, 2
+    Expected: ask again until valid
+    Actual:   asked again, then "Parcel queued"
+    Result:   Pass
+
+I5  Duplicate IDs
+    Input:    1,1 (bin 1 exists) / 4,a1 (A1 exists)
+    Expected: rejected
+    Actual:   "Bin already exists." and "Code already exists."
+    Result:   Pass
+
+I6  Keys that do not exist
+    Input:    10,ZZZ / 12,ZZZ / 2,9
+    Expected: not found
+    Actual:   "Parcel not found." twice, "Bin not found."
+    Result:   Pass
+
+I7  Remove a bin that has parcels
+    Input:    16 / 2,3
+    Expected: rejected
+    Actual:   "Parcels are still assigned to this bin."
+    Result:   Pass
+
+
+5. Integration (follow parcel P105)
+-----------------------------------
+Run these steps in one session.
+
+G1  Input:    16 / 15
+    Actual:   6 parcels in the BST, 6 in the queue, 3 bins
+    Result:   Pass
+
+G2  Input:    5 / 8 / 9 / 10,p105
+    Expected: leaves queue, goes to bin 1, pushed on stack
+    Actual:   stack top P105, queue front P101, status Sorted
+    Result:   Pass
+
+G3  Input:    11,P105 / 12,P105
+    Expected: sorted parcel cannot be changed or deleted
+    Actual:   "Undo its scan first." twice
+    Result:   Pass
+
+G4  Input:    7 / 9 / 15
+    Expected: P105 goes back to the end of the queue
+    Actual:   P105 is last, Cairo used 0, scans 0
+    Result:   Pass
+
+G5  Input:    12,P105 / 9 / 10,P105
+    Expected: removed from queue and BST
+    Actual:   5 in queue, "Parcel not found."
+    Result:   Pass
+
+G6  Undo frees a full bin (new session)
+    Input:    16 / 6 / 15 / 7 / 7 / 15 / 5 / 9
+    Expected: P107 can be sorted into Giza after the undo
+    Actual:   P107 held first, then sorted into bin 2.
+              Queue left: P102, P103
+    Result:   Pass
+
+
+6. Algorithm and complexity
+---------------------------
+A1  Insertion sort by weight
+    Input:    16 / 14
+    Actual:   P103 0.8, P101 1.2, P105 2.5, P107 3.3,
+              P102 4.1, P108 5.0
+    Big-O:    O(n) best, O(n^2) worst
+    Result:   Pass
+
+A2  BST traversals
+    Input:    16 / 13,1 / 13,2
+    Actual:   Inorder:  P101 P102 P103 P105 P107 P108
+              Preorder: P105 P101 P103 P102 P108 P107
+    Big-O:    O(n)
+    Result:   Pass
+
+A3  Delete a BST node with two children (the root)
+    Input:    16 / 12,P105 / 13,2 / 13,1
+    Expected: P107 (inorder successor) becomes the root
+    Actual:   Preorder: P107 P101 P103 P102 P108
+              Inorder:  P101 P102 P103 P107 P108
+    Big-O:    O(log n) average, O(n) worst
+    Result:   Pass
+
+Main operation costs:
+  Stack push/pop          O(1)
+  Queue enqueue/dequeue   O(1)
+  Linked list search      O(b), b = number of bins
+  BST search/insert       O(log n) average, O(n) worst
+
+
+Known limitation
+----------------
+Loading the sample data twice in one run adds bins 1-3 again.
+Load it only once.
